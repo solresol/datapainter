@@ -219,15 +219,8 @@ jobs:
         Date: $(date -Ru)
         EOF
 
-        # Add checksums
-        {
-            echo "MD5Sum:"
-            find main -type f -exec md5sum {} \; | sed 's/\(.*\)  \(.*\)/ \1 $(stat -c%s "\2") \2/'
-            echo "SHA1:"
-            find main -type f -exec sha1sum {} \; | sed 's/\(.*\)  \(.*\)/ \1 $(stat -c%s "\2") \2/'
-            echo "SHA256:"
-            find main -type f -exec sha256sum {} \; | sed 's/\(.*\)  \(.*\)/ \1 $(stat -c%s "\2") \2/'
-        } >> Release
+        # Compute numeric byte lengths and digest values before signing.
+        ../../../scripts/apt-release-checksums.sh . >> Release
 
         # Sign Release file
         gpg --default-key packages@industrial-linguistics.com -abs -o Release.gpg Release
